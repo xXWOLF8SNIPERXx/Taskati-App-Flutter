@@ -1,14 +1,16 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_gap/flutter_gap.dart';
+import 'package:gap/gap.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:taskati_ui/core/constants/app_images.dart';
-import 'package:taskati_ui/core/functions/dialouge.dart';
-import 'package:taskati_ui/core/utils/colors.dart';
-import 'package:taskati_ui/core/widgets/custom_text_field.dart';
-import 'package:taskati_ui/core/widgets/main_button.dart';
-import 'package:taskati_ui/features/addtask/add_task.dart';
+import 'package:taskati/core/constants/app_images.dart';
+import 'package:taskati/core/functions/dialogs.dart';
+import 'package:taskati/core/functions/naviagtion.dart';
+import 'package:taskati/core/services/local_helper.dart';
+import 'package:taskati/core/utils/colors.dart';
+import 'package:taskati/core/widgets/custom_text_field.dart';
+import 'package:taskati/core/widgets/main_button.dart';
+import 'package:taskati/features/home/page/home_screen.dart';
 
 class UploadScreen extends StatefulWidget {
   const UploadScreen({super.key});
@@ -18,8 +20,9 @@ class UploadScreen extends StatefulWidget {
 }
 
 class _UploadScreenState extends State<UploadScreen> {
-  String path = '';
+  String imagePath = '';
   var nameController = TextEditingController();
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -27,21 +30,19 @@ class _UploadScreenState extends State<UploadScreen> {
         actions: [
           TextButton(
             onPressed: () {
-              if (path.isNotEmpty && nameController.text.isNotEmpty) {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const AddTaskScreen(),
-                  ),
-                );
-              } else if (path.isNotEmpty && nameController.text.isEmpty) {
+              if (imagePath.isNotEmpty && nameController.text.isNotEmpty) {
+                // save data to hive
+                LocalHelper.putUserData(nameController.text, imagePath);
+                // push to home screen
+                pushWithReplacement(context, const HomeScreen());
+              } else if (imagePath.isNotEmpty && nameController.text.isEmpty) {
                 showErrorDialog(context, 'Please Enter Your Name');
-              } else if (path.isEmpty && nameController.text.isNotEmpty) {
-                showErrorDialog(context, 'Please Upload an Image');
+              } else if (imagePath.isEmpty && nameController.text.isNotEmpty) {
+                showErrorDialog(context, 'Please Upload Your Image');
               } else {
                 showErrorDialog(
                   context,
-                  'Please Enter Your Name and Upload an Image ',
+                  'Please Enter Your Name and Upload Your Image',
                 );
               }
             },
@@ -59,11 +60,11 @@ class _UploadScreenState extends State<UploadScreen> {
                 CircleAvatar(
                   radius: 80,
                   backgroundColor: AppColors.primaryColor,
-                  backgroundImage: path.isNotEmpty
-                      ? FileImage(File(path))
+                  backgroundImage: imagePath.isNotEmpty
+                      ? FileImage(File(imagePath))
                       : AssetImage(AppImages.emptyUser),
                 ),
-                Gap(30),
+                Gap(20),
                 MainButton(
                   width: 300,
                   onPressed: () async {
@@ -71,7 +72,7 @@ class _UploadScreenState extends State<UploadScreen> {
                   },
                   text: 'Upload From Camera',
                 ),
-                Gap(10),
+                Gap(15),
                 MainButton(
                   width: 300,
                   onPressed: () async {
@@ -80,11 +81,17 @@ class _UploadScreenState extends State<UploadScreen> {
                   text: 'Upload From Gallery',
                 ),
                 Gap(20),
-                Divider(thickness: 2),
-                Gap(15),
+                Divider(),
+                Gap(20),
                 CustomTextField(
-                  hint: 'Enter your name',
                   controller: nameController,
+                  validator: (v) {
+                    if (v == null || v.isEmpty) {
+                      return 'Please Enter Your Name';
+                    }
+                    return null;
+                  },
+                  hint: 'Enter Your Name',
                 ),
               ],
             ),
@@ -98,9 +105,10 @@ class _UploadScreenState extends State<UploadScreen> {
     XFile? file = await ImagePicker().pickImage(
       source: isCamera ? ImageSource.camera : ImageSource.gallery,
     );
+
     if (file != null) {
       setState(() {
-        path = file.path;
+        imagePath = file.path;
       });
     }
   }

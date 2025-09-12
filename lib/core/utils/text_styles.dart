@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:taskati_ui/core/utils/colors.dart';
+import 'package:taskati/core/utils/colors.dart';
 
 class TextStyles {
   static TextStyle titleStyle({
@@ -13,7 +13,8 @@ class TextStyles {
       color: color ?? AppColors.darkColor,
     );
   }
-    static TextStyle bodyStyle({
+
+  static TextStyle bodyStyle({
     Color? color,
     double fontSize = 16,
     FontWeight fontWeight = FontWeight.normal,
@@ -24,7 +25,8 @@ class TextStyles {
       color: color ?? AppColors.darkColor,
     );
   }
-    static TextStyle smallStyle({
+
+  static TextStyle smallStyle({
     Color? color,
     double fontSize = 14,
     FontWeight fontWeight = FontWeight.normal,

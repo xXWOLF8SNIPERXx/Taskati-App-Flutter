@@ -1,3 +1,3 @@
-# taskati_ui
+# taskati
 
 A new Flutter project.

@@ -1,4 +1,4 @@
-package com.example.taskati_ui
+package com.example.taskati
 
 import io.flutter.embedding.android.FlutterActivity
 
